@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MHETRE STORE - Smart Billing System</title>
+
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f3f6fb;
+    padding:20px;
+    color:#222;
+}
+
+/* HEADER */
+
+.header{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    text-align:center;
+    margin-bottom:20px;
+    position:relative;
+}
+
+.header h1{
+    color:#0056b3;
+    font-size:36px;
+}
+
+.header h3{
+    margin-top:8px;
+}
+
+.history-btn{
+    position:absolute;
+    right:20px;
+    top:20px;
+    background:#111827;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* MAIN GRID */
+
+.main{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#0056b3;
+}
+
+/* FORM */
+
+.input-group{
+    margin-bottom:15px;
+}
+
+.input-group label{
+    display:block;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+.input-group input,
+.input-group select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+/* BUTTONS */
+
+button{
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.btn-green{
+    background:#16a34a;
+    color:white;
+}
+
+.btn-red{
+    background:#dc2626;
+    color:white;
+}
+
+.btn-blue{
+    background:#2563eb;
+    color:white;
+}
+
+.btn-yellow{
+    background:#facc15;
+}
+
+.btn-dark{
+    background:#111827;
+    color:white;
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+table th,
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#eaf2ff;
+}
+
+/* TOTAL */
+
+.total-box{
+    margin-top:20px;
+    text-align:right;
+    font-size:24px;
+    font-weight:bold;
+    color:#16a34a;
+}
+
+/* BUTTON SECTION */
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:20px;
+}
+
+/* QR MODAL */
+
+#qrModal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.7);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.qr-box{
+    background:white;
+    width:350px;
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+}
+
+#qrcode{
+    margin:20px auto;
+    width:220px;
+    height:220px;
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+    .main{
+        grid-template-columns:1fr;
+    }
+
+}
+
+/* PRINT */
+
+@media print{
+
+    body *{
+        visibility:hidden;
+    }
+
+    #billSection,
+    #billSection *{
+        visibility:visible;
+    }
+
+    #billSection{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+    <button class="history-btn" onclick="toggleHistory()">
+        Bill History
+    </button>
+
+    <h1>MHETRE STORE</h1>
+
+    <h3>Sandesh Mhetre</h3>
+
+    <p>Mobile : 9730651601</p>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <!-- PRODUCT SECTION -->
+
+    <div class="card">
+
+        <h2>📦 Product Management</h2>
+
+        <div class="input-group">
+
+            <label>Product Name</label>
+
+            <input type="text" id="productName">
+
+        </div>
+
+        <div class="row">
+
+            <div class="input-group">
+
+                <label>Price ₹</label>
+
+                <input type="number" id="productPrice">
+
+            </div>
+
+            <div class="input-group">
+
+                <label>Unit</label>
+
+                <select id="productUnit">
+
+                    <option>pcs</option>
+                    <option>kg</option>
+                    <option>lit</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <button class="btn-green" onclick="saveProduct()">
+            Save Product
+        </button>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Unit</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="productTable"></tbody>
+
+        </table>
+
+    </div>
+
+    <!-- BILLING SECTION -->
+
+    <div class="card" id="billSection">
+
+        <h2>🧾 Billing Section</h2>
+
+        <div class="input-group">
+
+            <label>Select Product</label>
+
+            <select id="billProduct" onchange="fillProduct()">
+
+                <option value="">Choose Product</option>
+
+            </select>
+
+        </div>
+
+        <div class="row">
+
+            <div class="input-group">
+
+                <label>Price</label>
+
+                <input type="number" id="billPrice" readonly>
+
+            </div>
+
+            <div class="input-group">
+
+                <label>Quantity</label>
+
+                <input type="number" id="billQty" value="1">
+
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div class="input-group">
+
+                <label>CGST %</label>
+
+                <input type="number" id="cgst" value="2.5">
+
+            </div>
+
+            <div class="input-group">
+
+                <label>SGST %</label>
+
+                <input type="number" id="sgst" value="2.5">
+
+            </div>
+
+        </div>
+
+        <button class="btn-green" onclick="addToBill()">
+            + Add To Bill
+        </button>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="billTable"></tbody>
+
+        </table>
+
+        <div class="total-box">
+
+            Grand Total : ₹<span id="grandTotal">0.00</span>
+
+        </div>
+
+        <div class="actions">
+
+            <button class="btn-blue" onclick="payCash()">
+                💵 Cash
+            </button>
+
+            <button class="btn-dark" onclick="generateQR()">
+                📱 QR Pay
+            </button>
+
+            <button class="btn-yellow" onclick="window.print()">
+                🖨 Print
+            </button>
+
+            <button class="btn-red" onclick="newBill()">
+                ❌ New Bill
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div class="card"
+id="historySection"
+style="margin-top:20px; display:none;">
+
+    <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+    gap:10px;">
+
+        <h2>📜 Bill History</h2>
+
+        <button class="btn-red"
+        onclick="clearHistory()">
+
+        🗑 Clear History
+
+        </button>
+
+    </div>
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="historyTable"></tbody>
+
+    </table>
+
+</div>
+
+<!-- QR MODAL -->
+
+<div id="qrModal">
+
+    <div class="qr-box">
+
+        <h2>Scan & Pay</h2>
+
+        <p>UPI ID :</p>
+
+        <h3>mhetresandesh601@okhdfcbank</h3>
+
+        <div id="qrcode"></div>
+
+        <h2>₹ <span id="qrAmount"></span></h2>
+
+        <button class="btn-red"
+        style="width:100%; margin-top:15px;"
+        onclick="closeQR()">
+
+        Close
+
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* STORAGE */
+
+let products =
+JSON.parse(localStorage.getItem("products")) || [];
+
+let bill = [];
+
+let historyData =
+JSON.parse(localStorage.getItem("history")) || [];
+
+/* LOAD */
+
+window.onload = () => {
+
+    renderProducts();
+    renderDropdown();
+    renderHistory();
+
+};
+
+/* SAVE PRODUCT */
+
+function saveProduct(){
+
+    const name =
+    document.getElementById("productName").value.trim();
+
+    const price =
+    parseFloat(document.getElementById("productPrice").value);
+
+    const unit =
+    document.getElementById("productUnit").value;
+
+    if(!name || price <= 0 || isNaN(price)){
+
+        alert("Enter valid product details");
+        return;
+
+    }
+
+    products.push({
+
+        id:Date.now(),
+        name,
+        price,
+        unit
+
+    });
+
+    localStorage.setItem(
+        "products",
+        JSON.stringify(products)
+    );
+
+    renderProducts();
+    renderDropdown();
+
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+
+}
+
+/* RENDER PRODUCTS */
+
+function renderProducts(){
+
+    const table =
+    document.getElementById("productTable");
+
+    table.innerHTML = "";
+
+    products.forEach(product => {
+
+        table.innerHTML += `
+
+        <tr>
+
+            <td>${product.name}</td>
+
+            <td>₹${product.price}</td>
+
+            <td>${product.unit}</td>
+
+            <td>
+
+                <button class="btn-red"
+                onclick="deleteProduct(${product.id})">
+
+                Delete
+
+                </button>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+
+/* DELETE PRODUCT */
+
+function deleteProduct(id){
+
+    products =
+    products.filter(product => product.id != id);
+
+    localStorage.setItem(
+        "products",
+        JSON.stringify(products)
+    );
+
+    renderProducts();
+    renderDropdown();
+
+}
+
+/* BILL PRODUCT DROPDOWN */
+
+function renderDropdown(){
+
+    const dropdown =
+    document.getElementById("billProduct");
+
+    dropdown.innerHTML =
+    `<option value="">Choose Product</option>`;
+
+    products.forEach(product => {
+
+        dropdown.innerHTML += `
+
+        <option value="${product.id}">
+            ${product.name}
+        </option>
+
+        `;
+
+    });
+
+}
+
+/* AUTO FILL */
+
+function fillProduct(){
+
+    const id =
+    document.getElementById("billProduct").value;
+
+    const product =
+    products.find(p => p.id == id);
+
+    if(product){
+
+        document.getElementById("billPrice").value =
+        product.price;
+
+    }
+
+}
+
+/* ADD TO BILL */
+
+function addToBill(){
+
+    const id =
+    document.getElementById("billProduct").value;
+
+    const product =
+    products.find(p => p.id == id);
+
+    const qty =
+    parseFloat(document.getElementById("billQty").value);
+
+    const cgst =
+    parseFloat(document.getElementById("cgst").value);
+
+    const sgst =
+    parseFloat(document.getElementById("sgst").value);
+
+    if(!product){
+
+        alert("Select Product");
+        return;
+
+    }
+
+    if(qty <= 0 || isNaN(qty)){
+
+        alert("Enter valid quantity");
+        return;
+
+    }
+
+    let subtotal = product.price * qty;
+
+    let gst =
+    subtotal * (cgst / 100) +
+    subtotal * (sgst / 100);
+
+    let total = subtotal + gst;
+
+    bill.push({
+
+        id:Date.now(),
+        name:product.name,
+        qty,
+        total
+
+    });
+
+    renderBill();
+
+}
+
+/* RENDER BILL */
+
+function renderBill(){
+
+    const table =
+    document.getElementById("billTable");
+
+    table.innerHTML = "";
+
+    let grand = 0;
+
+    bill.forEach(item => {
+
+        grand += item.total;
+
+        table.innerHTML += `
+
+        <tr>
+
+            <td>${item.name}</td>
+
+            <td>${item.qty}</td>
+
+            <td>₹${item.total.toFixed(2)}</td>
+
+            <td>
+
+                <button class="btn-red"
+                onclick="removeItem(${item.id})">
+
+                Remove
+
+                </button>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+    document.getElementById("grandTotal").innerText =
+    grand.toFixed(2);
+
+}
+
+/* REMOVE ITEM */
+
+function removeItem(id){
+
+    bill = bill.filter(item => item.id != id);
+
+    renderBill();
+
+}
+
+/* NEW BILL */
+
+function newBill(){
+
+    bill = [];
+
+    renderBill();
+
+}
+
+/* CASH PAYMENT */
+
+function payCash(){
+
+    if(bill.length == 0){
+
+        alert("Bill Empty");
+        return;
+
+    }
+
+    saveHistory("Cash");
+
+    alert("Cash Payment Saved");
+
+    newBill();
+
+}
+
+/* FIXED QR PAYMENT */
+
+function generateQR(){
+
+    if(bill.length == 0){
+
+        alert("Bill Empty");
+        return;
+
+    }
+
+    const amount =
+    parseFloat(
+        document.getElementById("grandTotal").innerText
+    ).toFixed(2);
+
+    const upiId =
+    "mhetresandesh601@okhdfcbank";
+
+    const payeeName =
+    "MHETRE STORE";
+
+    const transactionNote =
+    "Store Payment";
+
+    const transactionRef =
+    "TXN" + Date.now();
+
+    /* UPI LINK */
+
+    const upiURL =
+`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&tr=${encodeURIComponent(transactionRef)}&tn=${encodeURIComponent(transactionNote)}&am=${encodeURIComponent(amount)}&cu=INR`;
+
+    /* SHOW MODAL */
+
+    document.getElementById("qrModal").style.display =
+    "flex";
+
+    document.getElementById("qrAmount").innerText =
+    amount;
+
+    /* CLEAR OLD QR */
+
+    const qrContainer =
+    document.getElementById("qrcode");
+
+    qrContainer.innerHTML = "";
+
+    /* GENERATE QR */
+
+    new QRCode(qrContainer, {
+
+        text: upiURL,
+        width: 220,
+        height: 220,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+
+    });
+
+    saveHistory("QR Payment");
+
+}
+
+/* CLOSE QR */
+
+function closeQR(){
+
+    document.getElementById("qrModal").style.display =
+    "none";
+
+}
+
+/* SAVE HISTORY */
+
+function saveHistory(mode){
+
+    const total =
+    document.getElementById("grandTotal").innerText;
+
+    const items =
+    bill.map(item =>
+    item.name + " x" + item.qty).join(", ");
+
+    historyData.push({
+
+        date:new Date().toLocaleString(),
+        items,
+        total,
+        mode
+
+    });
+
+    localStorage.setItem(
+        "history",
+        JSON.stringify(historyData)
+    );
+
+    renderHistory();
+
+}
+
+/* HISTORY */
+
+function renderHistory(){
+
+    const table =
+    document.getElementById("historyTable");
+
+    table.innerHTML = "";
+
+    historyData
+    .slice()
+    .reverse()
+    .forEach(history => {
+
+        table.innerHTML += `
+
+        <tr>
+
+            <td>${history.date}</td>
+
+            <td>${history.items}</td>
+
+            <td>₹${history.total}</td>
+
+            <td>${history.mode}</td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+
+/* TOGGLE HISTORY */
+
+function toggleHistory(){
+
+    const section =
+    document.getElementById("historySection");
+
+    if(section.style.display == "none"){
+
+        section.style.display = "block";
+
+    }else{
+
+        section.style.display = "none";
+
+    }
+
+}
+
+/* CLEAR HISTORY */
+
+function clearHistory(){
+
+    const confirmDelete =
+    confirm("Are you sure you want to delete all bill history?");
+
+    if(confirmDelete){
+
+        historyData = [];
+
+        localStorage.removeItem("history");
+
+        renderHistory();
+
+        alert("Bill History Cleared Successfully");
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
+```
